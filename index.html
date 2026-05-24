@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Router</title>
+    <style>
+        /* ── Reset ─────────────────────────────── */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* ── Page background ────────────────────── */
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #f1f5f9;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 40px 20px;
+        }
+
+        /* ── Main card ──────────────────────────── */
+        .container {
+            background: white;
+            border-radius: 18px;
+            padding: 36px;
+            width: 100%;
+            max-width: 720px;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.08);
+        }
+
+        /* ── Header ─────────────────────────────── */
+        .header {
+            margin-bottom: 30px;
+            border-bottom: 1px solid #f1f5f9;
+            padding-bottom: 20px;
+        }
+
+        .header h1 {
+            font-size: 26px;
+            color: #0f172a;
+            margin-bottom: 6px;
+        }
+
+        .header p {
+            font-size: 14px;
+            color: #64748b;
+            line-height: 1.6;
+        }
+
+        /* ── How it works section ───────────────── */
+        .how-it-works {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 28px;
+        }
+
+        .hw-card {
+            border-radius: 10px;
+            padding: 14px;
+            font-size: 13px;
+        }
+
+        .hw-card.simple {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+        }
+
+        .hw-card.complex {
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+        }
+
+        .hw-card .hw-title {
+            font-weight: 700;
+            font-size: 13px;
+            margin-bottom: 4px;
+        }
+
+        .hw-card.simple .hw-title {
+            color: #15803d;
+        }
+
+        .hw-card.complex .hw-title {
+            color: #b45309;
+        }
+
+        .hw-card .hw-desc {
+            color: #64748b;
+            line-height: 1.5;
+        }
+
+        /* ── Input section ──────────────────────── */
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 8px;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 15px;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 120px;
+            outline: none;
+            color: #0f172a;
+            background: #fafafa;
+            transition: border-color .2s, background .2s;
+        }
+
+        textarea:focus {
+            border-color: #3b82f6;
+            background: white;
+        }
+
+        .hint {
+            font-size: 12px;
+            color: #94a3b8;
+            margin-top: 6px;
+            margin-bottom: 16px;
+        }
+
+        /* ── Ask button ─────────────────────────── */
+        #askBtn {
+            width: 100%;
+            padding: 15px;
+            background: #1e293b;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background .2s;
+            letter-spacing: 0.3px;
+        }
+
+        #askBtn:hover:not(:disabled) {
+            background: #2563eb;
+        }
+
+        #askBtn:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+        }
+
+        /* ── Example questions ──────────────────── */
+        .examples {
+            margin-top: 18px;
+        }
+
+        .examples p {
+            font-size: 12px;
+            color: #94a3b8;
+            margin-bottom: 8px;
+        }
+
+        .example-btns {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .ex-btn {
+            padding: 6px 14px;
+            border-radius: 20px;
+            border: 1px solid #e2e8f0;
+            background: white;
+            font-size: 12px;
+            color: #374151;
+            cursor: pointer;
+            transition: all .15s;
+        }
+
+        .ex-btn:hover {
+            background: #f1f5f9;
+            border-color: #cbd5e1;
+        }
+
+        /* ── Divider ─────────────────────────────── */
+        .divider {
+            border: none;
+            border-top: 1px solid #f1f5f9;
+            margin: 28px 0;
+        }
+
+        /* ── Result section ─────────────────────── */
+        #result {
+            display: none;
+        }
+
+        .result-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .result-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #374151;
+        }
+
+        .badges {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .badge.simple {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .badge.complex {
+            background: #fef3c7;
+            color: #b45309;
+        }
+
+        .badge.model {
+            background: #e0f2fe;
+            color: #0369a1;
+        }
+
+        .badge.cost {
+            background: #f3e8ff;
+            color: #7e22ce;
+        }
+
+        /* ── Answer box ─────────────────────────── */
+        .answer-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 20px;
+            line-height: 1.8;
+            color: #1e293b;
+            white-space: pre-wrap;
+            font-size: 14px;
+        }
+
+        /* ── Loading state ──────────────────────── */
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .spinner {
+            width: 28px;
+            height: 28px;
+            border: 3px solid #e2e8f0;
+            border-top-color: #3b82f6;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+            margin: 0 auto 14px;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* ── Error box ──────────────────────────── */
+        .error-box {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            border-radius: 10px;
+            padding: 18px;
+            color: #dc2626;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .error-box code {
+            background: #fee2e2;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 13px;
+        }
+
+        /* ── Stats row ──────────────────────────── */
+        .stats-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .stat-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 12px;
+            text-align: center;
+        }
+
+        .stat-box .stat-val {
+            font-size: 18px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .stat-box .stat-lbl {
+            font-size: 11px;
+            color: #94a3b8;
+            margin-top: 2px;
+        }
+
+        /* ── History ─────────────────────────────── */
+        .history-section {
+            margin-top: 32px;
+        }
+
+        .history-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 12px;
+        }
+
+        .history-item {
+            padding: 12px 14px;
+            border-radius: 8px;
+            border: 1px solid #f1f5f9;
+            background: #fafafa;
+            margin-bottom: 8px;
+            font-size: 13px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: background .15s;
+        }
+
+        .history-item:hover {
+            background: #f1f5f9;
+        }
+
+        .history-q {
+            color: #374151;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 75%;
+        }
+
+        .history-badge {
+            font-size: 11px;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .history-badge.simple {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .history-badge.complex {
+            background: #fef3c7;
+            color: #b45309;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+
+        <!-- Header -->
+        <div class="header">
+            <h1>🧠 AI Router</h1>
+            <p>Automatically picks the right AI model for your question — saving cost without losing quality.</p>
+        </div>
+
+        <!-- How it works -->
+        <div class="how-it-works">
+            <div class="hw-card simple">
+                <div class="hw-title">✅ Simple Question</div>
+                <div class="hw-desc">Short, factual → GPT-3.5-turbo<br>Fast &amp; cheap</div>
+            </div>
+            <div class="hw-card complex">
+                <div class="hw-title">⚡ Complex Question</div>
+                <div class="hw-desc">Long, analytical → GPT-4o<br>Powerful &amp; thorough</div>
+            </div>
+        </div>
+
+        <!-- Input -->
+        <label for="question">Your Question</label>
+        <textarea id="question"
+            placeholder="Type any question here...&#10;&#10;Simple example:  What is the capital of India?&#10;Complex example: Explain step by step how recursion works and write code"></textarea>
+        <p class="hint">Press Ctrl + Enter to submit</p>
+
+        <!-- Button -->
+        <button id="askBtn" onclick="askQuestion()">Ask Question</button>
+
+        <!-- Example questions -->
+        <div class="examples">
+            <p>Try an example:</p>
+            <div class="example-btns">
+                <button class="ex-btn" onclick="setQ('What is the capital of India?')">Capital of India?</button>
+                <button class="ex-btn" onclick="setQ('What is 25 multiplied by 4?')">Simple math</button>
+                <button class="ex-btn"
+                    onclick="setQ('Explain step by step how recursion works in programming and write a Python code example')">Explain
+                    recursion</button>
+                <button class="ex-btn"
+                    onclick="setQ('Compare Python and JavaScript and analyze which is better for a beginner to learn first')">Compare
+                    languages</button>
+            </div>
+        </div>
+
+        <!-- Result -->
+        <div id="result"></div>
+
+        <!-- History -->
+        <div class="history-section" id="historySection" style="display:none">
+            <div class="history-title">Recent Questions</div>
+            <div id="historyList"></div>
+        </div>
+
+    </div>
+
+    <script>
+        // Store history of questions asked this session
+        const history = [];
+
+        function setQ(text) {
+            document.getElementById('question').value = text;
+            document.getElementById('question').focus();
+        }
+
+        async function askQuestion() {
+            const questionEl = document.getElementById('question');
+            const question = questionEl.value.trim();
+
+            if (!question) {
+                alert('Please type a question first!');
+                return;
+            }
+
+            const btn = document.getElementById('askBtn');
+            const result = document.getElementById('result');
+
+            // Show loading
+            btn.disabled = true;
+            btn.textContent = 'Thinking...';
+            result.style.display = 'block';
+            result.innerHTML = `
+        <hr class="divider">
+        <div class="loading">
+        <div class="spinner"></div>
+        Getting your answer...
+        </div>
+    `;
+
+            try {
+                const response = await fetch('/ask', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ text: question })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Server returned error ' + response.status);
+                }
+
+                const data = await response.json();
+
+                // Add to history
+                history.unshift({ question, type: data.type, model: data.model_used });
+                if (history.length > 5) history.pop();
+                renderHistory();
+
+                // Show result
+                result.innerHTML = `
+        <hr class="divider">
+
+        <div class="stats-row">
+            <div class="stat-box">
+            <div class="stat-val">${data.type === 'simple' ? 'GPT-3.5' : 'GPT-4o'}</div>
+            <div class="stat-lbl">Model used</div>
+            </div>
+            <div class="stat-box">
+            <div class="stat-val">${data.tokens_used}</div>
+            <div class="stat-lbl">Tokens used</div>
+            </div>
+            <div class="stat-box">
+            <div class="stat-val">$${data.cost_usd}</div>
+            <div class="stat-lbl">Cost</div>
+            </div>
+        </div>
+
+        <div class="result-header">
+            <div class="result-title">Answer</div>
+            <div class="badges">
+            <span class="badge ${data.type}">
+                ${data.type === 'simple' ? '✅ Simple' : '⚡ Complex'}
+            </span>
+            <span class="badge model">${data.model_used}</span>
+            </div>
+        </div>
+
+        <div class="answer-box">${escapeHtml(data.answer)}</div>
+        `;
+
+            } catch (err) {
+                result.innerHTML = `
+        <hr class="divider">
+        <div class="error-box">
+            <strong>Cannot connect to the server.</strong><br><br>
+                Make sure you have run this command in your VS Code terminal:<br><br>
+                <code>uvicorn main:app --reload</code><br><br>
+            Then refresh this page and try again.
+        </div>
+            `;
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Ask Question';
+            }
+        }
+
+        function escapeHtml(text) {
+            return text
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function renderHistory() {
+            const section = document.getElementById('historySection');
+            const list = document.getElementById('historyList');
+            section.style.display = 'block';
+            list.innerHTML = history.map(h => `
+      <div class="history-item" onclick="setQ('${h.question.replace(/'/g, "\\'")}')">
+        <span class="history-q">${escapeHtml(h.question)}</span>
+        <span class="history-badge ${h.type}">${h.type}</span>
+      </div>
+    `).join('');
+        }
+
+        // Ctrl+Enter to submit
+        document.getElementById('question').addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' && e.ctrlKey) askQuestion();
+        });
+    </script>
+</body>
+
+</html>
